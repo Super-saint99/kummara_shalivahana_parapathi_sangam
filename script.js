@@ -13,9 +13,6 @@ const publicColumns = [
   'Full Name',
   'Joining Date',
   'Share Amount',
-  'Loan Date',
-  'Loan Amount',
-  'Loan Closing Date'
 ];;
 
 function formatValue(value) {
