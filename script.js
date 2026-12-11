@@ -1,5 +1,7 @@
+
 const PUBLIC_DATA_URL =
   'https://script.google.com/macros/s/AKfycbwHMd0ksdrkFFicWi7-uChb0NqYLqS9zMkpOHB8ToLmwQcvLGnQzOCqBnSzDHgi7hriKQ/exec';
+
 const tableBody = document.getElementById('members-table-body');
 const statusMessage = document.getElementById('members-status');
 const currentYear = document.getElementById('current-year');
@@ -12,8 +14,8 @@ const publicColumns = [
   'Member ID',
   'Full Name',
   'Joining Date',
-  'Share Amount',
-];;
+  'Share Amount'
+];
 
 function formatValue(value) {
   if (value === null || value === undefined || value === '') return '—';
@@ -54,18 +56,14 @@ function loadCommittee(committee) {
 
     if (!heading || !nameElement || !image) return;
 
-    // Save the local HTML image path as a fallback.
     const fallbackPhoto = image.getAttribute('src');
-
     const cardRole = normalizeRole(heading.textContent);
+
     const member = committee.find(person =>
       normalizeRole(person.role) === cardRole
     );
 
-    if (!member) {
-      console.warn('No public committee entry matched:', heading.textContent);
-      return; // Keep the existing local photo and name.
-    }
+    if (!member) return;
 
     if (member.name) {
       nameElement.textContent = member.name;
@@ -73,9 +71,7 @@ function loadCommittee(committee) {
 
     if (member.photoUrl) {
       image.onerror = function() {
-        console.error('Public photo failed to load:', member.role, member.photoUrl);
-
-        // Try the local photo instead of hiding the image.
+        console.error('Public photo failed:', member.photoUrl);
         image.onerror = null;
         image.src = fallbackPhoto;
         image.style.visibility = 'visible';
@@ -93,22 +89,35 @@ function loadCommittee(committee) {
 function loadPublicData() {
   const callbackName = 'sangamPublicDataCallback';
 
+  const timeout = setTimeout(() => {
+    console.error('Public data request timed out.');
+
+    if (statusMessage) {
+      statusMessage.textContent =
+        'Public data request timed out. Please refresh.';
+    }
+
+    delete window[callbackName];
+  }, 15000);
+
   window[callbackName] = function(data) {
+    clearTimeout(timeout);
     delete window[callbackName];
 
+    console.log('Received public data:', data);
+
     if (data && Array.isArray(data.committee)) {
-      console.log('Public committee data:', data.committee);
       loadCommittee(data.committee);
-    } else {
-      console.error('Committee data is missing or in the wrong format:', data);
     }
 
     const members = data && data.members;
 
     if (!Array.isArray(members)) {
-      console.error('Public member data is missing or in the wrong format:', data);
+      console.error('Invalid members response:', data);
+
       if (statusMessage) {
-        statusMessage.textContent = 'Could not load public member data.';
+        statusMessage.textContent =
+          'Public member data format is invalid.';
       }
       return;
     }
@@ -118,7 +127,11 @@ function loadPublicData() {
 
       members.forEach(record => {
         const row = document.createElement('tr');
-        publicColumns.forEach(column => addCell(row, record[column]));
+
+        publicColumns.forEach(column => {
+          addCell(row, record[column]);
+        });
+
         tableBody.appendChild(row);
       });
 
@@ -128,15 +141,24 @@ function loadPublicData() {
   };
 
   const script = document.createElement('script');
-  script.src = PUBLIC_DATA_URL + '?callback=' + callbackName;
+
+  script.src = PUBLIC_DATA_URL +
+    '?callback=' + encodeURIComponent(callbackName);
+
   script.onerror = function() {
+    clearTimeout(timeout);
+
     console.error('Could not load public Apps Script endpoint.');
+
     if (statusMessage) {
-      statusMessage.textContent = 'Could not load public data.';
+      statusMessage.textContent =
+        'Could not connect to public member data.';
     }
+
     delete window[callbackName];
   };
 
   document.head.appendChild(script);
 }
+
 loadPublicData();
