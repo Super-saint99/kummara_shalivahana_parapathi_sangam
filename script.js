@@ -17,11 +17,49 @@ const publicColumns = [
   'Share Amount'
 ];
 
+
+
 function formatValue(value) {
-  if (value === null || value === undefined || value === '') return '—';
-  if (typeof value === 'number') return value.toLocaleString('en-IN');
+  if (value === null || value === undefined || value === '') {
+    return '—';
+  }
+
+  if (typeof value === 'string' && value.includes('T')) {
+    const date = new Date(value);
+
+    if (!isNaN(date.getTime())) {
+      // Preserve the date portion supplied by the spreadsheet.
+      const datePart = value.split('T')[0];
+      const [year, month, day] = datePart.split('-');
+
+      const formattedDate = `${day}-${month}-${year}`;
+
+      const formattedTime = date.toLocaleTimeString('en-IN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+        timeZone: 'Asia/Kolkata'
+      });
+
+      return `${formattedDate} | ${formattedTime}`;
+    }
+  }
+
+  if (typeof value === 'number') {
+    return value.toLocaleString('en-IN');
+  }
+
   return String(value);
 }
+
+
+  if (typeof value === 'number') {
+    return value.toLocaleString('en-IN');
+  }
+
+  return String(value);
+}
+
 
 function addCell(row, value) {
   const cell = document.createElement('td');
