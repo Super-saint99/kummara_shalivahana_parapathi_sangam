@@ -1,13 +1,14 @@
 
 {
+  "id": "./",
   "name": "Kummara Shalivahana Parapathi Sangam",
   "short_name": "Kummara Sangam",
-  "description": "Official community website of Kummara Shalivahana Parapathi Sangam, Hanamkonda.",
+  "description": "Official community app of Kummara Shalivahana Parapathi Sangam, Reddy Colony, Hanamkonda.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f5f8f5",
+  "background_color": "#ffffff",
   "theme_color": "#145c46",
   "icons": [
     {
