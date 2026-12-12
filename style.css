@@ -414,3 +414,94 @@ tbody tr:nth-child(even) {
 .photo-upload-label:hover {
   background: var(--green-dark);
 }
+
+/* Hero text animation */
+.hero .eyebrow {
+  color: #fff3b0;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-shadow:
+    0 0 5px #000,
+    0 0 12px #d99b27,
+    2px 3px 6px #000;
+  animation: goldenGlow 2.5s ease-in-out infinite alternate;
+}
+
+/* Main Telugu slogan */
+.hero h2 {
+  color: #ffffff;
+  font-weight: 900;
+  text-shadow:
+    0 2px 5px #000,
+    0 0 12px #000,
+    0 0 22px #dba82d;
+  animation: floatingText 3s ease-in-out infinite,
+             whiteGlow 2s ease-in-out infinite alternate;
+}
+
+/* Description text */
+.hero > p:not(.eyebrow) {
+  color: #ffffff;
+  font-weight: 600;
+  text-shadow:
+    1px 2px 5px #000,
+    0 0 10px #000;
+}
+
+/* Golden button glow */
+.hero .primary-link {
+  box-shadow: 0 0 12px #e2aa35;
+  animation: buttonGlow 2.5s ease-in-out infinite alternate;
+}
+
+/* Animations */
+@keyframes floatingText {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes whiteGlow {
+  from {
+    text-shadow:
+      0 2px 5px #000,
+      0 0 10px #000,
+      0 0 15px #dba82d;
+  }
+  to {
+    text-shadow:
+      0 2px 5px #000,
+      0 0 15px #fff,
+      0 0 30px #e7bd53;
+  }
+}
+
+@keyframes goldenGlow {
+  from {
+    text-shadow: 0 0 5px #000, 0 0 8px #d99b27;
+  }
+  to {
+    text-shadow: 0 0 8px #000, 0 0 22px #ffd45e;
+  }
+}
+
+@keyframes buttonGlow {
+  from {
+    box-shadow: 0 0 8px #dba82d;
+  }
+  to {
+    box-shadow: 0 0 22px #ffd45e;
+  }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .hero .eyebrow,
+  .hero h2,
+  .hero .primary-link {
+    animation: none;
+  }
+}
