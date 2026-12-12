@@ -17,8 +17,7 @@ const publicColumns = [
   'Share Amount'
 ];
 
-
-
+// Format dates, times and amounts.
 function formatValue(value) {
   if (value === null || value === undefined || value === '') {
     return '—';
@@ -28,11 +27,12 @@ function formatValue(value) {
     const date = new Date(value);
 
     if (!isNaN(date.getTime())) {
-      // Preserve the date portion supplied by the spreadsheet.
-      const datePart = value.split('T')[0];
-      const [year, month, day] = datePart.split('-');
-
-      const formattedDate = `${day}-${month}-${year}`;
+      const formattedDate = date.toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        timeZone: 'Asia/Kolkata'
+      });
 
       const formattedTime = date.toLocaleTimeString('en-IN', {
         hour: '2-digit',
@@ -52,21 +52,14 @@ function formatValue(value) {
   return String(value);
 }
 
-
-  if (typeof value === 'number') {
-    return value.toLocaleString('en-IN');
-  }
-
-  return String(value);
-}
-
-
+// Add a table cell safely.
 function addCell(row, value) {
   const cell = document.createElement('td');
   cell.textContent = formatValue(value);
   row.appendChild(cell);
 }
 
+// Match committee designations.
 function normalizeRole(role) {
   return String(role || '')
     .toLowerCase()
@@ -74,18 +67,24 @@ function normalizeRole(role) {
     .replace(/^asst/, 'assistant');
 }
 
+// Convert Google Drive photo links.
 function getDisplayPhotoUrl(url) {
   if (!url) return '';
 
-  const match = url.match(/(?:\/file\/d\/|[?&]id=)([a-zA-Z0-9_-]+)/);
+  const match = url.match(
+    /(?:\/file\/d\/|[?&]id=)([a-zA-Z0-9_-]+)/
+  );
 
   return match
     ? `https://drive.google.com/thumbnail?id=${match[1]}&sz=w400`
     : url;
 }
 
+// Load committee names and photographs.
 function loadCommittee(committee) {
-  const cards = document.querySelectorAll('.committee-grid .profile-card');
+  const cards = document.querySelectorAll(
+    '.committee-grid .profile-card'
+  );
 
   cards.forEach(card => {
     const heading = card.querySelector('h3');
@@ -124,10 +123,17 @@ function loadCommittee(committee) {
   });
 }
 
+// Load public data from Google Apps Script.
 function loadPublicData() {
   const callbackName = 'sangamPublicDataCallback';
 
+  let completed = false;
+
   const timeout = setTimeout(() => {
+    if (completed) return;
+
+    completed = true;
+
     console.error('Public data request timed out.');
 
     if (statusMessage) {
@@ -136,9 +142,12 @@ function loadPublicData() {
     }
 
     delete window[callbackName];
-  }, 15000);
+  }, 20000);
 
   window[callbackName] = function(data) {
+    if (completed) return;
+
+    completed = true;
     clearTimeout(timeout);
     delete window[callbackName];
 
@@ -157,10 +166,11 @@ function loadPublicData() {
         statusMessage.textContent =
           'Public member data format is invalid.';
       }
+
       return;
     }
 
-    if (tableBody && statusMessage) {
+    if (tableBody) {
       tableBody.replaceChildren();
 
       members.forEach(record => {
@@ -172,7 +182,9 @@ function loadPublicData() {
 
         tableBody.appendChild(row);
       });
+    }
 
+    if (statusMessage) {
       statusMessage.textContent =
         `Showing ${members.length} public member record(s).`;
     }
@@ -180,11 +192,17 @@ function loadPublicData() {
 
   const script = document.createElement('script');
 
-  script.src = PUBLIC_DATA_URL +
-    '?callback=' + encodeURIComponent(callbackName);
+  script.src =
+    PUBLIC_DATA_URL +
+    '?callback=' +
+    encodeURIComponent(callbackName);
 
   script.onerror = function() {
+    if (completed) return;
+
+    completed = true;
     clearTimeout(timeout);
+    delete window[callbackName];
 
     console.error('Could not load public Apps Script endpoint.');
 
@@ -192,11 +210,10 @@ function loadPublicData() {
       statusMessage.textContent =
         'Could not connect to public member data.';
     }
-
-    delete window[callbackName];
   };
 
   document.head.appendChild(script);
 }
 
+// Start loading.
 loadPublicData();
