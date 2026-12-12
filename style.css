@@ -505,3 +505,65 @@ tbody tr:nth-child(even) {
     animation: none;
   }
 }
+
+/* KUMMARA SANGAM HERO TEXT EFFECTS */
+
+.hero .eyebrow {
+  color: #fff !important;
+  font-weight: 900;
+  text-shadow: 0 2px 5px #000, 0 0 15px #ffd700;
+  animation: sangamFlash 2s infinite alternate !important;
+}
+
+.hero h2 {
+  color: #fff !important;
+  font-weight: 900;
+  text-shadow:
+    2px 3px 5px #000,
+    0 0 12px #000,
+    0 0 25px #ffd700 !important;
+  animation: sangamFloat 3s ease-in-out infinite,
+             sangamGlow 2s ease-in-out infinite alternate !important;
+}
+
+.hero > p:not(.eyebrow) {
+  color: #fff !important;
+  text-shadow: 2px 2px 5px #000 !important;
+}
+
+@keyframes sangamFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes sangamGlow {
+  from {
+    text-shadow: 2px 3px 5px #000, 0 0 8px #fff;
+  }
+  to {
+    text-shadow: 2px 3px 5px #000, 0 0 25px #ffd700;
+  }
+}
+
+@keyframes sangamFlash {
+  from {
+    opacity: 0.75;
+    text-shadow: 0 0 5px #000;
+  }
+  to {
+    opacity: 1;
+    text-shadow: 0 0 18px #ffd700, 0 0 25px #fff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero .eyebrow,
+  .hero h2 {
+    animation: none !important;
+  }
+}
+
