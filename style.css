@@ -567,3 +567,56 @@ tbody tr:nth-child(even) {
   }
 }
 
+/* Force hero animations on desktop and mobile */
+
+.hero h2 {
+  color: #fff !important;
+  animation: sangamFloat 3s ease-in-out infinite,
+             sangamGlow 2s ease-in-out infinite alternate !important;
+}
+
+.hero .eyebrow {
+  color: #fff !important;
+  animation: sangamFlash 2s ease-in-out infinite alternate !important;
+}
+
+@keyframes sangamFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes sangamGlow {
+  from {
+    text-shadow: 2px 3px 5px #000, 0 0 8px #fff;
+  }
+  to {
+    text-shadow: 2px 3px 5px #000, 0 0 25px #ffd700;
+  }
+}
+
+@keyframes sangamFlash {
+  from {
+    opacity: 0.75;
+  }
+  to {
+    opacity: 1;
+    text-shadow: 0 0 18px #ffd700;
+  }
+}
+
+/* Explicit mobile animation support */
+@media screen and (max-width: 768px) {
+  .hero h2 {
+    animation: sangamFloat 3s ease-in-out infinite,
+               sangamGlow 2s ease-in-out infinite alternate !important;
+  }
+
+  .hero .eyebrow {
+    animation: sangamFlash 2s ease-in-out infinite alternate !important;
+  }
+}
+
