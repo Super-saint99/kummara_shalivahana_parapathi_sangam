@@ -258,5 +258,112 @@ src="images/advisor.jpeg"
     </p>
     <p>Community • Cooperation • Development</p>
   </footer>
+  
+<style>
+  #sangamWelcomeButton {
+    position: fixed;
+    right: 16px;
+    bottom: 18px;
+    z-index: 9999;
+    display: none;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 30px;
+    background: #145c46;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    box-shadow: 0 3px 12px #0003;
+    cursor: pointer;
+  }
+</style>
+
+<button id="sangamWelcomeButton" type="button">
+  🔊 Hear Welcome
+</button>
+
+<script>
+(function () {
+  const message =
+    "Welcome to Kummara Shalivahana Parapathi Sangam.";
+
+  const button = document.getElementById(
+    "sangamWelcomeButton"
+  );
+
+  if (!("speechSynthesis" in window)) {
+    button.style.display = "block";
+    button.textContent = "Voice not supported";
+    button.disabled = true;
+    return;
+  }
+
+  let started = false;
+  let count = 0;
+
+  function speakWelcome() {
+    if (started) return;
+
+    started = true;
+    count = 0;
+    button.style.display = "none";
+
+    function speakNext() {
+      if (count >= 3) {
+        started = false;
+        return;
+      }
+
+      const speech = new SpeechSynthesisUtterance(message);
+
+      speech.lang = "en-IN";
+      speech.rate = 0.9;
+      speech.pitch = 1;
+      speech.volume = 1;
+
+      speech.onend = function () {
+        count++;
+        if (count < 3) {
+          setTimeout(speakNext, 900);
+        } else {
+          started = false;
+        }
+      };
+
+      speech.onerror = function () {
+        started = false;
+        button.style.display = "block";
+      };
+
+      window.speechSynthesis.speak(speech);
+    }
+
+    speakNext();
+  }
+
+  // Attempt automatic welcome after page loading.
+  window.addEventListener("load", function () {
+    setTimeout(function () {
+      speakWelcome();
+
+      // Show manual button if autoplay is blocked.
+      setTimeout(function () {
+        if (!started && count === 0) {
+          button.style.display = "block";
+        }
+      }, 1800);
+
+    }, 700);
+  });
+
+  button.addEventListener("click", function () {
+    if (started) return;
+
+    window.speechSynthesis.cancel();
+    speakWelcome();
+  });
+
+})();
+</script>
 </body>
 </html>
