@@ -12,13 +12,13 @@
   "theme_color": "#145c46",
   "icons": [
     {
-      "src": "./images/kummara_int.jpeg",
+      "src": "./images/Kummara_out.jpeg",
       "sizes": "192x192",
       "type": "image/jpeg",
       "purpose": "any"
     },
     {
-      "src": "./images/Kummara_out.jpeg",
+      "src": "./images/kummara_int.jpeg",
       "sizes": "512x512",
       "type": "image/jpeg",
       "purpose": "any"
