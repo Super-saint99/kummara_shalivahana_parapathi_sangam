@@ -18,9 +18,9 @@
       "purpose": "any"
     },
     {
-      "src": "./images/icon-512.png",
+      "src": "./images/Kummara_out.jpeg",
       "sizes": "512x512",
-      "type": "image/png",
+      "type": "image/jpeg",
       "purpose": "any"
     }
   ]
