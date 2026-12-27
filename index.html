@@ -291,7 +291,9 @@
   <button id="sangamWelcomeButton" type="button">
     🔊 వినండి
   </button>
-
+<audio id="templeBell" preload="auto">
+  <source src="./temple-bell.mp3" type="audio/mpeg">
+</audio>
   <script>
   (function () {
     const button = document.getElementById("sangamWelcomeButton");
@@ -357,47 +359,19 @@
       }
 
       function playBell() {
-        try {
-          const AudioContext =
-            window.AudioContext || window.webkitAudioContext;
+  const bell = document.getElementById("templeBell");
 
-          if (!AudioContext) {
-            speakMessages();
-            return;
-          }
+  bell.currentTime = 0;
 
-          const context = new AudioContext();
-          const oscillator = context.createOscillator();
-          const gain = context.createGain();
+  bell.onended = function () {
+    setTimeout(speakMessages, 500);
+  };
 
-          oscillator.type = "sine";
-          oscillator.frequency.setValueAtTime(880, context.currentTime);
-          oscillator.frequency.exponentialRampToValueAtTime(
-            440, context.currentTime + 1.2
-          );
-
-          gain.gain.setValueAtTime(0.25, context.currentTime);
-          gain.gain.exponentialRampToValueAtTime(
-            0.001, context.currentTime + 1.5
-          );
-
-          oscillator.connect(gain);
-          gain.connect(context.destination);
-
-          oscillator.start();
-          oscillator.stop(context.currentTime + 1.5);
-
-          oscillator.onended = function () {
-            context.close();
-            setTimeout(speakMessages, 500);
-          };
-        } catch (error) {
-          speakMessages();
-        }
-      }
-
-      playBell();
-    }
+  bell.play().catch(function () {
+    playing = false;
+    button.textContent = "🔔 స్వాగతం వినడానికి నొక్కండి";
+  });
+}
 
     button.addEventListener("click", playWelcome);
 
